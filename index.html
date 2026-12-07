@@ -13,7 +13,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hind Siliguri",
 .wrap{max-width:1150px;margin:0 auto;padding:14px}h1{font-size:20px;margin:4px 0 12px}
 .top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
 select,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 9px}
-input[type=number]{width:100px;text-align:right}input[type=date]{min-width:145px}
+input[type=number]{width:105px;text-align:right;-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-outer-spin-button,
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input[type=date]{min-width:145px}
 .months{display:flex;gap:6px;overflow-x:auto;padding:8px 0}
 .months button{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:6px 13px;font:inherit;cursor:pointer}
 .months button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
@@ -21,11 +24,12 @@ input[type=number]{width:100px;text-align:right}input[type=date]{min-width:145px
 .bar b{font-size:15px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:10px}
 .c{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.c small{color:var(--mut);display:block}.c strong{font-size:20px}.c.d strong{color:var(--warn)}.c.g strong{color:var(--ok)}
 .scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
-table{border-collapse:collapse;width:100%;min-width:900px}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
-th{font-size:12.5px;color:var(--mut);position:sticky;top:0;background:var(--card)}td.n,th.n{text-align:right}td.own input{width:155px}
+table{border-collapse:collapse;width:100%;min-width:940px}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:12.5px;color:var(--mut);position:sticky;top:0;background:var(--card)}td.n,th.n{text-align:right}td.own input{width:150px}
+.flat-cell{display:flex;align-items:center;gap:6px}
 .due{font-weight:700}.due.z{color:var(--ok)}.due.p{color:var(--warn)}
 .tag{display:inline-block;border-radius:6px;padding:1px 7px;font-size:12px}.tag.z{background:var(--accbg);color:var(--ok)}.tag.p{background:var(--warnbg);color:var(--warn)}
-button.s{border:1px solid var(--line);background:var(--card);color:var(--acc);border-radius:7px;padding:5px 8px;font:inherit;cursor:pointer}
+button.s{border:1px solid var(--line);background:var(--card);color:var(--acc);border-radius:7px;padding:4px 7px;font:inherit;cursor:pointer;font-size:12.5px}
 button.p{border:0;background:var(--acc);color:#fff;border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer}button.dl{border:1px solid var(--acc);background:var(--accbg);color:var(--acc);border-radius:8px;padding:7px 11px;font:inherit;cursor:pointer}
 .note{color:var(--mut);font-size:13px;margin:10px 2px}#st{font-size:12px;color:var(--mut)}
 .nav{display:flex;gap:8px;margin:6px 0}.nav button{flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px;font:inherit;font-weight:700;cursor:pointer}
@@ -55,7 +59,7 @@ button.p{border:0;background:var(--acc);color:#fff;border-radius:8px;padding:8px
       <tbody id="rows"></tbody>
     </table></div>
     <div id="flatHistory"></div>
-    <p class="note">মার্জ করা ফ্ল্যাটগুলো ২০২৩ সাল থেকেই একটি ইউনিট হিসেবে গণনা হবে। টাকা জমা দিলে বকেয়া সমন্বয় হবে; অতিরিক্ত জমা অগ্রিম হিসেবে দেখাবে। Inactive ইউনিটের নতুন মাসিক চার্জ যোগ হবে না, তবে আগের বকেয়া পরবর্তী মাসে carry forward হবে। ফ্ল্যাট খুঁজলে ২০২৩ সাল থেকে পূর্ণ হিসাব দেখা যাবে।</p>
+    <p class="note">মার্জ করা ফ্ল্যাটগুলো ২০২৩ সাল থেকেই একটি ইউনিট হিসেবে গণনা হবে। যে মাস থেকে ফ্ল্যাট Inactive হবে এবং যে মাস থেকে পুনরায় Active হবে, ঠিক ততটুকুই Inactive হিসেবে গণনা হবে; তবে আগের বকেয়া পরবর্তী মাসে carry forward হবে।</p>
   </div>
 
   <div id="v-exp" style="display:none">
@@ -105,25 +109,30 @@ var OWN={
  "Flat-27+28 (C-7 + D-7)":"Badsha"
 };
 var CH0=[2450,2096,2847,2325,2445,2825,2500,3000,2500,3000,3000];
-function freshState(){var s={flats:BASE_FLATS.map(function(n){return{id:n,n:n,o:OWN[n]||"",active:true}}),charges:{},pay:{},exp:[]};
+function freshState(){var s={flats:BASE_FLATS.map(function(n){return{id:n,n:n,o:OWN[n]||"",active:true,activeHistory:[]}}),charges:{},pay:{},exp:[]};
  CH0.forEach(function(v,i){s.charges["2026-"+(i+1)]=v});return s}
-var S=freshState(),year=new Date().getFullYear(),mon=new Date().getMonth(),view="dash",filt="",saveT=null,loadingCloud=false;
+var S=freshState(),year=new Date().getFullYear(),mon=new Date().getMonth(),view="dash",filt="",saveT=null;
 if(year<START){year=START;mon=0}
 function $(i){return document.getElementById(i)}
 function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function fmt(n){return "৳ "+Math.round(n||0).toLocaleString("bn-BD")}
 function key(y,m){return y+"-"+(m+1)}
-function maxYear(){return Math.max(new Date().getFullYear(),year)}
-function idFor(n){return n}
+function sortKey(y,m){return y*100+(m+1)}
+function parseKeySort(k){var p=String(k||"").split("-");return (+p[0]||0)*100+(+p[1]||0)}
 function normalizeState(raw){
  if(!raw||typeof raw!=="object")return freshState();
  raw.flats=Array.isArray(raw.flats)?raw.flats:[];
  raw.charges=raw.charges||{};raw.pay=raw.pay||{};raw.exp=Array.isArray(raw.exp)?raw.exp:[];
  if(!raw.flats.length)raw.flats=freshState().flats;
- raw.flats=raw.flats.map(function(f){if(typeof f==="string")return{id:f,n:f,o:"",active:true,activeHistory:[]};var hist=Array.isArray(f.activeHistory)?f.activeHistory:[];if(f.active===false&&!hist.length)hist=[{k:key(year,mon),active:false}];return{id:f.id||f.n,n:f.n,o:f.o||"",active:f.active!==false,activeHistory:hist}});
+ raw.flats=raw.flats.map(function(f){
+  if(typeof f==="string")return{id:f,n:f,o:"",active:true,activeHistory:[]};
+  var hist=Array.isArray(f.activeHistory)?f.activeHistory.slice():[];
+  if(f.active===false&&!hist.length)hist=[{k:key(year,mon),active:false}];
+  var currentAtSelected=hist.length?activeAtObj({activeHistory:hist},year,mon):(f.active!==false);
+  return{id:f.id||f.n,n:f.n,o:f.o||"",active:currentAtSelected,activeHistory:hist};
+ });
  return raw;
 }
-/* পুরোনো ৩২-ফ্ল্যাট ডেটা থাকলে মার্জ করা তিন জোড়ার জমা এক অ্যাকাউন্টে একত্র হবে। */
 function migrateOldState(raw){
  if(!raw||!Array.isArray(raw.flats))return normalizeState(raw);
  var s=normalizeState(raw);
@@ -147,16 +156,51 @@ function migrateOldState(raw){
  });
  var pairOldNames=["Flat-19 (C-5)","Flat-20 (D-5)","Flat-21 (A-6)","Flat-22 (B-6)","Flat-27 (C-7)","Flat-28 (D-7)"];
  var baseNames=BASE_FLATS.slice();
- var rebuilt=baseNames.map(function(n){var old=originalFlats.find(function(f){return f.n===n||f.id===n});return{id:n,n:n,o:mergedOwners[n]||(old&&old.o)||OWN[n]||""}});
+ var rebuilt=baseNames.map(function(n){var old=originalFlats.find(function(f){return f.n===n||f.id===n});return{id:n,n:n,o:mergedOwners[n]||(old&&old.o)||OWN[n]||"",active:old?old.active!==false:true,activeHistory:old&&old.activeHistory||[]}});
  originalFlats.forEach(function(f){if(pairOldNames.indexOf(f.n)<0&&!baseNames.some(function(n){return n===f.n})&&!rebuilt.some(function(x){return x.n===f.n}))rebuilt.push(f)});
  s.flats=rebuilt;
  return s;
 }
-function activeAt(flat,y,m){
- var f=S.flats.find(function(x){return x.n===flat});if(!f)return true;
- var active=true,k=key(y,m);
- (f.activeHistory||[]).slice().sort(function(a,b){return a.k.localeCompare(b.k)}).forEach(function(e){if(e.k<=k)active=e.active});
+function activeAtObj(f,y,m){
+ if(!f)return true;
+ var active=true,target=sortKey(y,m);
+ (f.activeHistory||[]).slice().sort(function(a,b){return parseKeySort(a.k)-parseKeySort(b.k)}).forEach(function(e){
+  if(parseKeySort(e.k)<=target)active=!!e.active;
+ });
  return active;
+}
+function activeAt(flat,y,m){
+ var f=S.flats.find(function(x){return x.n===flat});
+ return activeAtObj(f,y,m);
+}
+function setFlatActiveAt(flatIndex,nextActive){
+ var f=S.flats[flatIndex];
+ if(!f)return;
+ var k=key(year,mon),sk=sortKey(year,mon);
+ f.activeHistory=(f.activeHistory||[]).filter(function(e){return parseKeySort(e.k)!==sk});
+ f.activeHistory.push({k:k,active:!!nextActive});
+ f.activeHistory.sort(function(a,b){return parseKeySort(a.k)-parseKeySort(b.k)});
+ f.active=activeAtObj(f,year,mon);
+}
+function renameFlat(flatIndex){
+ var f=S.flats[flatIndex];
+ if(!f)return;
+ var nextName=prompt("নতুন ফ্ল্যাট নম্বর লিখুন:",f.n);
+ if(!nextName||!nextName.trim())return;
+ nextName=nextName.trim();
+ if(nextName===f.n)return;
+ if(S.flats.some(function(x,idx){return idx!==flatIndex&&x.n===nextName})){
+  alert("এই ফ্ল্যাট নম্বরটি আগে থেকেই আছে");
+  return;
+ }
+ var oldName=f.n;
+ if(S.pay[oldName]){
+  S.pay[nextName]=S.pay[oldName];
+  delete S.pay[oldName];
+ }
+ f.n=nextName;
+ save();
+ render();
 }
 function calc(flat,uptoYear,uptoMonth){
  var carry=0,r={carry:0,ch:0,tot:0,paid:0,close:0,m:""};
@@ -174,7 +218,7 @@ function renderFlatHistory(matches){
  var box=$("flatHistory");if(!filt||!matches.length){box.innerHTML="";return}
  var html='<h3>ফ্ল্যাটভিত্তিক সম্পূর্ণ হিসাবের ইতিহাস</h3>';
  matches.forEach(function(f){html+='<h3>'+esc(f.n)+' — '+esc(f.o||'মালিকের নাম নেই')+'</h3><div class="scroll"><table style="min-width:760px"><thead><tr><th>বছর</th><th>মাস</th><th>স্ট্যাটাস</th><th class="n">আগের বকেয়া</th><th class="n">মাসিক চার্জ</th><th class="n">মোট দেয়</th><th class="n">জমা</th><th class="n">মাস শেষে বকেয়া</th></tr></thead><tbody>';
-  var end=calc(f.n),lastY=year,lastM=mon;
+  var lastY=year,lastM=mon;
   for(var y=START;y<=lastY;y++)for(var m=0;m<12;m++){if(y===lastY&&m>lastM)break;var c=calc(f.n,y,m),active=activeAt(f.n,y,m),p=(S.pay[f.n]||{})[key(y,m)]||{};html+='<tr><td>'+y+'</td><td>'+MN[m]+'</td><td>'+(active?'Active':'Inactive')+'</td><td class="n">'+fmt(c.carry)+'</td><td class="n">'+fmt(c.ch)+'</td><td class="n">'+fmt(c.tot)+'</td><td class="n">'+fmt(p.a||0)+'</td><td class="n">'+fmt(c.close)+'</td></tr>'}
   html+='</tbody></table></div>';
  });box.innerHTML=html;
@@ -206,13 +250,16 @@ function renderColl(){
  var h="";MN.forEach(function(n,i){h+='<button class="'+(i===mon?"on":"")+'" data-m="'+i+'">'+n+'</button>'});$("months").innerHTML=h;
  var tc=0,tp=0,td=0,rows="";
  var matched=[];
+ var activeCount=0,inactiveCount=0;
  S.flats.forEach(function(f,i){
+  var isAct=activeAtObj(f,year,mon);
+  if(isAct)activeCount++;else inactiveCount++;
   var c=calc(f.n);tc+=c.ch;tp+=c.paid;td+=c.close;
   var txt=(f.n+" "+f.o).toLowerCase();if(filt&&txt.indexOf(filt)<0)return;matched.push(f);
   var ms='<option value="">— বাছুন —</option>';METHODS.forEach(function(x){ms+='<option value="'+esc(x)+'"'+(c.m===x?" selected":"")+'>'+esc(x)+'</option>'});
   var z=c.close<=0;
-  rows+='<tr><td><b>'+esc(f.n)+'</b></td><td class="own"><input value="'+esc(f.o)+'" placeholder="নাম লিখুন" data-o="'+i+'"></td>'+
-  '<td><select data-active="'+i+'"><option value="1"'+(f.active!==false?' selected':'')+'>Active</option><option value="0"'+(f.active===false?' selected':'')+'>Inactive</option></select></td>'+
+  rows+='<tr><td><div class="flat-cell"><b>'+esc(f.n)+'</b> <button class="s" data-ren="'+i+'" title="ফ্ল্যাট নম্বর পরিবর্তন">পরিবর্তন</button></div></td><td class="own"><input value="'+esc(f.o)+'" placeholder="নাম লিখুন" data-o="'+i+'"></td>'+
+  '<td><select data-active="'+i+'"><option value="1"'+(isAct?' selected':'')+'>Active</option><option value="0"'+(!isAct?' selected':'')+'>Inactive</option></select></td>'+
   '<td class="n">'+fmt(c.carry)+'</td><td class="n">'+fmt(c.ch)+'</td><td class="n">'+fmt(c.tot)+'</td>'+
   '<td class="n"><input type="number" min="0" inputmode="numeric" value="'+(c.paid||"")+'" data-a="'+esc(f.n)+'"> <button class="s" data-full="'+esc(f.n)+'">পূর্ণ</button></td>'+
   '<td><select data-m2="'+esc(f.n)+'">'+ms+'</select></td>'+
@@ -221,8 +268,8 @@ function renderColl(){
  $("rows").innerHTML=rows||'<tr><td colspan="9">কিছু পাওয়া যায়নি</td></tr>';
  renderFlatHistory(matched);
  $("cards").innerHTML='<div class="c"><small>মোট ফ্ল্যাট / ইউনিট</small><strong>'+S.flats.length+'</strong></div>'+
-  '<div class="c g"><small>Active ইউনিট</small><strong>'+S.flats.filter(function(f){return f.active!==false}).length+'</strong></div>'+
-  '<div class="c d"><small>Inactive ইউনিট</small><strong>'+S.flats.filter(function(f){return f.active===false}).length+'</strong></div>'+
+  '<div class="c g"><small>Active ইউনিট ('+MN[mon]+')</small><strong>'+activeCount+'</strong></div>'+
+  '<div class="c d"><small>Inactive ইউনিট ('+MN[mon]+')</small><strong>'+inactiveCount+'</strong></div>'+
  '<div class="c"><small>এই মাসের মোট চার্জ</small><strong>'+fmt(tc)+'</strong></div>'+
  '<div class="c"><small>এই মাসে জমা</small><strong>'+fmt(tp)+'</strong></div>'+
  '<div class="c d"><small>মোট বকেয়া / অগ্রিম</small><strong>'+fmt(td)+'</strong></div>';
@@ -278,10 +325,13 @@ function render(){
 function downloadCSV(filename,headers,rows){
   var csv=[headers].concat(rows).map(function(row){return row.map(function(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"'}).join(",")}).join("\r\n");
   var blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8;"});
-  var url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url);
+  var url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download=filename;a.style.display="none";document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){a.remove();URL.revokeObjectURL(url)},1500);
 }
 function downloadCollection(){
-  var rows=S.flats.map(function(f){var c=calc(f.n);return [f.n,f.o,f.active===false?"Inactive":"Active",c.carry,c.ch,c.tot,c.paid,c.m,c.close]});
+  var rows=S.flats.map(function(f){var c=calc(f.n);return [f.n,f.o,activeAtObj(f,year,mon)?"Active":"Inactive",c.carry,c.ch,c.tot,c.paid,c.m,c.close]});
   downloadCSV("service-charge-"+year+"-"+String(mon+1).padStart(2,"0")+".csv",["Unit","Owner","Status","Previous Due","Monthly Charge","Total Due","Paid","Payment Method","Closing Due"],rows);
 }
 function downloadExpenses(){
@@ -294,11 +344,28 @@ function downloadDashboard(){
   downloadCSV("dashboard-"+year+".csv",["Month","Collection","Expense","Monthly Balance","Cash Balance"],rows);
 }
 
+document.addEventListener("keydown",function(e){
+ var t=e.target;
+ if(t&&t.tagName==="INPUT"&&t.type==="number"&&(e.key==="ArrowUp"||e.key==="ArrowDown")){
+  e.preventDefault();
+ }
+});
+document.addEventListener("wheel",function(e){
+ var t=e.target;
+ if(t&&t.tagName==="INPUT"&&t.type==="number"&&document.activeElement===t){
+  e.preventDefault();
+ }
+},{passive:false});
+
 document.addEventListener("click",function(e){
  var t=e.target;
+ if(t.id==="downloadColl"){downloadCollection();return}
+ if(t.id==="downloadExp"){downloadExpenses();return}
+ if(t.id==="downloadDash"){downloadDashboard();return}
  if(t.dataset.m!==undefined&&t.closest(".months")){mon=+t.dataset.m;render()}
+ if(t.dataset.ren!==undefined){renameFlat(+t.dataset.ren)}
  if(t.dataset.full){var c=calc(t.dataset.full),cur=(S.pay[t.dataset.full]||{})[key(year,mon)]||{};setPay(t.dataset.full,Math.max(0,c.tot),cur.m||"Cash")}
- if(t.id==="add"){var name=prompt("নতুন ফ্ল্যাট/ইউনিটের নাম লিখুন:");if(name&&name.trim()){name=name.trim();if(S.flats.some(function(f){return f.n===name})){alert("এই নামটি আগে থেকেই আছে");return}S.flats.push({id:name,n:name,o:""});save();render()}}
+ if(t.id==="add"){var name=prompt("নতুন ফ্ল্যাট/ইউনিটের নাম লিখুন:");if(name&&name.trim()){name=name.trim();if(S.flats.some(function(f){return f.n===name})){alert("এই নামটি আগে থেকেই আছে");return}S.flats.push({id:name,n:name,o:"",active:true,activeHistory:[]});save();render()}}
  if(t.dataset.v){view=t.dataset.v;render()}
  if(t.id==="xadd"){
   var a=+$("xa").value,date=$("xdate").value;
@@ -313,7 +380,7 @@ document.addEventListener("change",function(e){
  if(t.dataset.a!==undefined)setPay(t.dataset.a,Math.max(0,+t.value||0),null);
  else if(t.dataset.m2!==undefined)setPay(t.dataset.m2,null,t.value);
  else if(t.dataset.o!==undefined){S.flats[+t.dataset.o].o=t.value.trim();save()}
-  else if(t.dataset.active!==undefined){var f=S.flats[+t.dataset.active],next=t.value==="1";f.active=next;f.activeHistory=f.activeHistory||[];var k=key(year,mon),existing=f.activeHistory.findIndex(function(e){return e.k===k});if(existing>=0)f.activeHistory[existing].active=next;else f.activeHistory.push({k:k,active:next});save();render()}
+ else if(t.dataset.active!==undefined){setFlatActiveAt(+t.dataset.active,t.value==="1");save();render()}
  else if(t.id==="chg"){var v=Math.max(0,+t.value||0);if(v)S.charges[key(year,mon)]=v;else delete S.charges[key(year,mon)];save();render()}
  else if(t.id==="yr"){year=+t.value;render()}
 });
